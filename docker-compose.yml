@@ -1,0 +1,23 @@
+services:
+  backend:
+    build: ./backend
+    container_name: order-backend
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      MONGO_URI: ${MONGO_URI:?Set MONGO_URI in the project root .env file}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: order-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: http://localhost:5000/api
+      VITE_SOCKET_URL: http://localhost:5000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
